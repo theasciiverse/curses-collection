@@ -1,0 +1,31 @@
+# System packages (.deb, .rpm, .apk, Arch) for cgame, built by nfpm from the
+# same static binary as the av archive. The release workflow sets VERSION,
+# RELEASE (our packaging release) and ARCH (amd64 or arm64).
+#
+# No .desktop file on purpose: av is the one place titles are started from.
+name: cgame
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: games
+priority: optional
+maintainer: Asciiverse <packages@asciiverse.sh>
+vendor: Asciiverse
+homepage: https://github.com/theasciiverse/curses-collection
+license: MIT
+description: |
+  Collect the money, push the crates, mind the mines.
+  A single screen of money, mines and crates, and an enemy that hunts
+  you down; after Escape MCP on the Commodore 64.
+  By Kjetil Erga, packaged by Asciiverse.
+contents:
+  - src: out/cgame
+    dst: /usr/bin/cgame
+    file_info: { mode: 0755 }
+  - src: LICENSE
+    dst: /usr/share/doc/cgame/copyright
+    file_info: { mode: 0644 }
+  - src: PATCHES.md
+    dst: /usr/share/doc/cgame/PATCHES.md
+    file_info: { mode: 0644 }

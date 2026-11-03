@@ -1,0 +1,31 @@
+# System packages (.deb, .rpm, .apk, Arch) for cavescroll, built by nfpm from the
+# same static binary as the av archive. The release workflow sets VERSION,
+# RELEASE (our packaging release) and ARCH (amd64 or arm64).
+#
+# No .desktop file on purpose: av is the one place titles are started from.
+name: cavescroll
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: games
+priority: optional
+maintainer: Asciiverse <packages@asciiverse.sh>
+vendor: Asciiverse
+homepage: https://github.com/theasciiverse/curses-collection
+license: MIT
+description: |
+  Side-scrolling cave flyer for the terminal.
+  Fly through a cave that never ends, shoot or dodge what comes at you,
+  and pick up money and ammunition on the way.
+  By Kjetil Erga, packaged by Asciiverse.
+contents:
+  - src: out/cavescroll
+    dst: /usr/bin/cavescroll
+    file_info: { mode: 0755 }
+  - src: LICENSE
+    dst: /usr/share/doc/cavescroll/copyright
+    file_info: { mode: 0644 }
+  - src: PATCHES.md
+    dst: /usr/share/doc/cavescroll/PATCHES.md
+    file_info: { mode: 0644 }

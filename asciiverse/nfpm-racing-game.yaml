@@ -1,0 +1,31 @@
+# System packages (.deb, .rpm, .apk, Arch) for racing-game, built by nfpm from the
+# same static binary as the av archive. The release workflow sets VERSION,
+# RELEASE (our packaging release) and ARCH (amd64 or arm64).
+#
+# No .desktop file on purpose: av is the one place titles are started from.
+name: racing-game
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: games
+priority: optional
+maintainer: Asciiverse <packages@asciiverse.sh>
+vendor: Asciiverse
+homepage: https://github.com/theasciiverse/curses-collection
+license: MIT
+description: |
+  Pseudo-3D road racer for the terminal.
+  Speed up, steer through the curves and pass as many cars as you can,
+  in the style of the 8-bit racing games.
+  By Kjetil Erga, packaged by Asciiverse.
+contents:
+  - src: out/racing-game
+    dst: /usr/bin/racing-game
+    file_info: { mode: 0755 }
+  - src: LICENSE
+    dst: /usr/share/doc/racing-game/copyright
+    file_info: { mode: 0644 }
+  - src: PATCHES.md
+    dst: /usr/share/doc/racing-game/PATCHES.md
+    file_info: { mode: 0644 }
