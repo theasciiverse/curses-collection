@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <ncurses.h>
+#include "../asciiverse/centre.h"
 
 #define GAME_ROWS 24
 #define GAME_COLS 80
@@ -49,18 +50,18 @@ static int enemy_idle_count;
 static void draw_object(object_t *object)
 {
   if (object->attributes != 0 && has_colors())
-    wattrset(stdscr, object->attributes);
-  mvaddch(object->y, object->x, object->symbol);
+    wattrset(win, object->attributes);
+  mvwaddch(win, object->y, object->x, object->symbol);
   if (object->attributes != 0 && has_colors())
-    wattrset(stdscr, A_NORMAL);
+    wattrset(win, A_NORMAL);
 }
 
 static void find_empty_spot(int *y, int *x)
 {
   do {
-    move((random() % (GAME_ROWS - 2)) + 1, (random() % (GAME_COLS - 2)) + 1);
-  } while ((inch() & A_CHARTEXT) != ' ');
-  getyx(stdscr, *y, *x);
+    wmove(win, (random() % (GAME_ROWS - 2)) + 1, (random() % (GAME_COLS - 2)) + 1);
+  } while ((winch(win) & A_CHARTEXT) != ' ');
+  getyx(win, *y, *x);
 }
 
 static void init_game(void)
@@ -188,7 +189,7 @@ static move_t move_object_check(object_t *object, direction_t direction)
   default:
     return MOVE_BLOCKED;
   }
-  hit_object = mvinch(hit_y, hit_x) & A_CHARTEXT;
+  hit_object = mvwinch(win, hit_y, hit_x) & A_CHARTEXT;
 
   if (object->symbol == '@') { /* Player. */
     switch (hit_object) {
@@ -242,9 +243,11 @@ static void draw_screen(void)
 {
   int i;
 
-  erase();
+  werase(win);
 
-  box(stdscr, '|', '-');
+  /* Asciiverse: '+' corners; box() drew them from the VT100 line set,
+     which shows as letters in some terminals and players */
+  wborder(win, '|', '|', '-', '-', '+', '+', '+', '+');
 
   for (i = 0; i < AMOUNT_OF_MONEY; i++)
     if (! money[i].taken)
@@ -256,9 +259,9 @@ static void draw_screen(void)
   draw_object(&player);
   draw_object(&enemy);
 
-  move(player.y, player.x);
+  wmove(win, player.y, player.x);
 
-  refresh();
+  wrefresh(win);
 }
 
 int main(void)
@@ -273,14 +276,8 @@ int main(void)
     init_pair(PAIR_CYAN,   COLOR_CYAN,   COLOR_BLACK);
   }
   noecho();
-  keypad(stdscr, TRUE);
-  getmaxyx(stdscr, maxy, maxx);
-
-  if (maxy != GAME_ROWS || maxx != GAME_COLS) {
-    endwin();
-    fprintf(stderr, "Terminal must be %dx%d!\n", GAME_ROWS, GAME_COLS);
-    return 1;
-  }
+  (void)maxy; (void)maxx;
+  centre_init(GAME_ROWS, GAME_COLS);
 
   init_game();
 
@@ -289,7 +286,7 @@ int main(void)
 
     /* Get player input. */
     direction = DIRECTION_NONE;
-    switch (getch()) {
+    switch (wgetch(win)) {
     case KEY_LEFT:
       direction = DIRECTION_LEFT;
       break;
@@ -307,7 +304,7 @@ int main(void)
       break;
 
     case KEY_RESIZE:
-      done = "Window resize detected, aborted...";
+      centre_resize();
       break;
 
     case 'q':
@@ -368,6 +365,12 @@ int main(void)
   }
 
   draw_screen();
+  {
+    char got[40], steps[40];
+    snprintf(got, sizeof got, "You collected %d$ of %d$.", money_collected, AMOUNT_OF_MONEY);
+    snprintf(steps, sizeof steps, "You walked %d step%s.", steps_taken, (steps_taken == 1) ? "" : "s");
+    centre_message(done, got, steps, "Press a key");
+  }
   endwin();
 
   fprintf(stderr, "%s\n", done);

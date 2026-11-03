@@ -3,6 +3,8 @@
 #include <time.h>
 #include <unistd.h>
 #include <curses.h>
+#include <stdio.h>
+#include "../asciiverse/centre.h"
 
 const int SPEED_MAX = 30;
 const int SPEED_MIN = 0;
@@ -51,45 +53,45 @@ static void draw_road(int curve, int speed, bool draw_blank)
     /* Left side of the road: */
     for (col = 0; col < road_start + 3; col++) {
       if (has_colors()) {
-        attron(COLOR_PAIR(COL_GREEN));
+        wattron(win, COLOR_PAIR(COL_GREEN));
       }
       if (draw_blank) {
-        mvaddch(5 + row, col, ' ');
+        mvwaddch(win, 5 + row, col, ' ');
       } else {
-        mvaddch(5 + row, col, '#');
+        mvwaddch(win, 5 + row, col, '#');
       }
       if (has_colors()) {
-        attroff(COLOR_PAIR(COL_GREEN));
+        wattroff(win, COLOR_PAIR(COL_GREEN));
       }
     }
     
     /* Lane divider: */
     if (row > 1 && (row % 2 == divider_toggle)) {
       if (has_colors()) {
-        attron(COLOR_PAIR(COL_WHITE));
+        wattron(win, COLOR_PAIR(COL_WHITE));
       }
       if (draw_blank) {
-        mvaddch(5 + row, road_start + (road_width / 2) + 3, ' ');
+        mvwaddch(win, 5 + row, road_start + (road_width / 2) + 3, ' ');
       } else {
-        mvaddch(5 + row, road_start + (road_width / 2) + 3, '|');
+        mvwaddch(win, 5 + row, road_start + (road_width / 2) + 3, '|');
       }
       if (has_colors()) {
-        attroff(COLOR_PAIR(COL_WHITE));
+        wattroff(win, COLOR_PAIR(COL_WHITE));
       }
     }
 
     /* Right side of the road: */
     for (col = road_start + road_width + 3; col < 80; col++) {
       if (has_colors()) {
-        attron(COLOR_PAIR(COL_GREEN));
+        wattron(win, COLOR_PAIR(COL_GREEN));
       }
       if (draw_blank) {
-        mvaddch(5 + row, col, ' ');
+        mvwaddch(win, 5 + row, col, ' ');
       } else {
-        mvaddch(5 + row, col, '#');
+        mvwaddch(win, 5 + row, col, '#');
       }
       if (has_colors()) {
-        attroff(COLOR_PAIR(COL_GREEN));
+        wattroff(win, COLOR_PAIR(COL_GREEN));
       }
     }
   }
@@ -124,33 +126,33 @@ static void draw_horizon(int curve, int speed, bool draw_blank)
       if (has_colors()) {
         switch (c) {
         case '*':
-          attron(COLOR_PAIR(COL_YELLOW));
+          wattron(win, COLOR_PAIR(COL_YELLOW));
           break;
         case 'M':
-          attron(COLOR_PAIR(COL_GREEN));
+          wattron(win, COLOR_PAIR(COL_GREEN));
           break;
         default:
-          attron(COLOR_PAIR(COL_RED));
+          wattron(win, COLOR_PAIR(COL_RED));
           break;
         }
       }
 
       if (draw_blank) {
-        mvaddch(row, col, ' ');
+        mvwaddch(win, row, col, ' ');
       } else {
-        mvaddch(row, col, c);
+        mvwaddch(win, row, col, c);
       }
 
       if (has_colors()) {
         switch (c) {
         case '*':
-          attroff(COLOR_PAIR(COL_YELLOW));
+          wattroff(win, COLOR_PAIR(COL_YELLOW));
           break;
         case 'M':
-          attroff(COLOR_PAIR(COL_GREEN));
+          wattroff(win, COLOR_PAIR(COL_GREEN));
           break;
         default:
-          attroff(COLOR_PAIR(COL_RED));
+          wattroff(win, COLOR_PAIR(COL_RED));
           break;
         }
       }
@@ -184,56 +186,56 @@ static void draw_car(int curve, int row, int hpos, bool player, bool draw_blank)
     /* Body: */
     if (player) {
       if (has_colors()) {
-        attron(COLOR_PAIR(COL_MAGENTA));
+        wattron(win, COLOR_PAIR(COL_MAGENTA));
       }
       if (draw_blank) {
-        mvaddstr(row    , col + 1, "          ");
-        mvaddstr(row + 1, col    , "            ");
-        mvaddstr(row + 2, col    , "            ");
+        mvwaddstr(win, row    , col + 1, "          ");
+        mvwaddstr(win, row + 1, col    , "            ");
+        mvwaddstr(win, row + 2, col    , "            ");
       } else {
-        mvaddstr(row    , col + 1, "/%%%%%%%%\\");
-        mvaddstr(row + 1, col    , "/%%%%%%%%%%\\");
-        mvaddstr(row + 2, col    , "|%%%%%%%%%%|");
+        mvwaddstr(win, row    , col + 1, "/%%%%%%%%\\");
+        mvwaddstr(win, row + 1, col    , "/%%%%%%%%%%\\");
+        mvwaddstr(win, row + 2, col    , "|%%%%%%%%%%|");
       }
       if (has_colors()) {
-        attroff(COLOR_PAIR(COL_MAGENTA));
+        wattroff(win, COLOR_PAIR(COL_MAGENTA));
       }
 
     } else {
       if (has_colors()) {
-        attron(COLOR_PAIR(COL_CYAN));
+        wattron(win, COLOR_PAIR(COL_CYAN));
       }
       if (draw_blank) {
-        mvaddstr(row    , col + 1, "          ");
-        mvaddstr(row + 1, col    , "            ");
-        mvaddstr(row + 2, col    , "            ");
+        mvwaddstr(win, row    , col + 1, "          ");
+        mvwaddstr(win, row + 1, col    , "            ");
+        mvwaddstr(win, row + 2, col    , "            ");
       } else {
-        mvaddstr(row    , col + 1, "/########\\");
-        mvaddstr(row + 1, col    , "/##########\\");
-        mvaddstr(row + 2, col    , "|##########|");
+        mvwaddstr(win, row    , col + 1, "/########\\");
+        mvwaddstr(win, row + 1, col    , "/##########\\");
+        mvwaddstr(win, row + 2, col    , "|##########|");
       }
       if (has_colors()) {
-        attroff(COLOR_PAIR(COL_CYAN));
+        wattroff(win, COLOR_PAIR(COL_CYAN));
       }
     }
 
     /* Tyres: */
     if (has_colors()) {
-      attron(COLOR_PAIR(COL_BLUE));
+      wattron(win, COLOR_PAIR(COL_BLUE));
     }
     if (draw_blank) {
-      mvaddch(row + 2, col + 1,  ' ');
-      mvaddch(row + 2, col + 2,  ' ');
-      mvaddch(row + 2, col + 9,  ' ');
-      mvaddch(row + 2, col + 10, ' ');
+      mvwaddch(win, row + 2, col + 1,  ' ');
+      mvwaddch(win, row + 2, col + 2,  ' ');
+      mvwaddch(win, row + 2, col + 9,  ' ');
+      mvwaddch(win, row + 2, col + 10, ' ');
     } else {
-      mvaddch(row + 2, col + 1,  '@');
-      mvaddch(row + 2, col + 2,  '@');
-      mvaddch(row + 2, col + 9,  '@');
-      mvaddch(row + 2, col + 10, '@');
+      mvwaddch(win, row + 2, col + 1,  '@');
+      mvwaddch(win, row + 2, col + 2,  '@');
+      mvwaddch(win, row + 2, col + 9,  '@');
+      mvwaddch(win, row + 2, col + 10, '@');
     }
     if (has_colors()) {
-      attroff(COLOR_PAIR(COL_BLUE));
+      wattroff(win, COLOR_PAIR(COL_BLUE));
     }
 
   } else if (row > 11) { /* Medium */
@@ -241,32 +243,32 @@ static void draw_car(int curve, int row, int hpos, bool player, bool draw_blank)
 
     /* Body: */
     if (has_colors()) {
-      attron(COLOR_PAIR(COL_CYAN));
+      wattron(win, COLOR_PAIR(COL_CYAN));
     }
     if (draw_blank) {
-      mvaddstr(row    , col + 1, "      ");
-      mvaddstr(row + 1, col    , "        ");
+      mvwaddstr(win, row    , col + 1, "      ");
+      mvwaddstr(win, row + 1, col    , "        ");
     } else {
-      mvaddstr(row    , col + 1, "/####\\");
-      mvaddstr(row + 1, col    , "|######|");
+      mvwaddstr(win, row    , col + 1, "/####\\");
+      mvwaddstr(win, row + 1, col    , "|######|");
     }
     if (has_colors()) {
-      attroff(COLOR_PAIR(COL_CYAN));
+      wattroff(win, COLOR_PAIR(COL_CYAN));
     }
 
     /* Tyres: */
     if (has_colors()) {
-      attron(COLOR_PAIR(COL_BLUE));
+      wattron(win, COLOR_PAIR(COL_BLUE));
     }
     if (draw_blank) {
-      mvaddch(row + 1, col + 1,  ' ');
-      mvaddch(row + 1, col + 6,  ' ');
+      mvwaddch(win, row + 1, col + 1,  ' ');
+      mvwaddch(win, row + 1, col + 6,  ' ');
     } else {
-      mvaddch(row + 1, col + 1,  '@');
-      mvaddch(row + 1, col + 6,  '@');
+      mvwaddch(win, row + 1, col + 1,  '@');
+      mvwaddch(win, row + 1, col + 6,  '@');
     }
     if (has_colors()) {
-      attroff(COLOR_PAIR(COL_BLUE));
+      wattroff(win, COLOR_PAIR(COL_BLUE));
     }
 
   } else if (row > 8) { /* Small */
@@ -274,15 +276,15 @@ static void draw_car(int curve, int row, int hpos, bool player, bool draw_blank)
 
     /* Body: */
     if (has_colors()) {
-      attron(COLOR_PAIR(COL_CYAN));
+      wattron(win, COLOR_PAIR(COL_CYAN));
     }
     if (draw_blank) {
-      mvaddstr(row, col, "   ");
+      mvwaddstr(win, row, col, "   ");
     } else {
-      mvaddstr(row, col, "###");
+      mvwaddstr(win, row, col, "###");
     }
     if (has_colors()) {
-      attroff(COLOR_PAIR(COL_CYAN));
+      wattroff(win, COLOR_PAIR(COL_CYAN));
     }
 
   } else if (row > 4) { /* Tiny */
@@ -290,15 +292,15 @@ static void draw_car(int curve, int row, int hpos, bool player, bool draw_blank)
 
     /* Body: */
     if (has_colors()) {
-      attron(COLOR_PAIR(COL_CYAN));
+      wattron(win, COLOR_PAIR(COL_CYAN));
     }
     if (draw_blank) {
-      mvaddch(row, col, ' ');
+      mvwaddch(win, row, col, ' ');
     } else {
-      mvaddch(row, col, '#');
+      mvwaddch(win, row, col, '#');
     }
     if (has_colors()) {
-      attroff(COLOR_PAIR(COL_CYAN));
+      wattroff(win, COLOR_PAIR(COL_CYAN));
     }
   }
 }
@@ -435,8 +437,8 @@ int main(int argc, char *argv[])
 
   initscr();
   noecho();
-  keypad(stdscr, TRUE);
-  timeout(0);
+  centre_init(24, 80);
+  wtimeout(win, 0);
 
   if (has_colors()) {
     if (! disable_color) {
@@ -454,7 +456,7 @@ int main(int argc, char *argv[])
 
   while (! quit) {
     /* Player input: */
-    ch = getch();
+    ch = wgetch(win);
     switch (ch) {
     case KEY_LEFT:
     case 'a':
@@ -488,6 +490,10 @@ int main(int argc, char *argv[])
       quit = true;
       break;
 
+    case KEY_RESIZE:
+      centre_resize();
+      break;
+
     default:
       break;
     }
@@ -510,23 +516,31 @@ int main(int argc, char *argv[])
     /* Collision check: */
     for (int i = 0; i < CARS_MAX; i++) {
       if (car_collision(&cars[i], player_hpos)) {
+        char line[40];
+        snprintf(line, sizeof line, "Cars passed: %d", cars_passed);
+        centre_message("Crashed!", line, "", "Press a key");
         endwin();
         fprintf(stdout, "Crashed!\n");
         quit = true;
+        break;
       }
     }
 
+    if (quit) {
+      break; /* Asciiverse: no frame drawn after a crash or q */
+    }
+
     /* Draw screen: */
-    erase();
+    werase(win);
     draw_horizon(curve, player_speed, disable_ascii);
     draw_road(curve, player_speed, disable_ascii);
     for (int i = 0; i < CARS_MAX; i++) {
       draw_car(curve, cars[i].row, cars[i].hpos, false, disable_ascii);
     }
     draw_car(curve, 20, player_hpos, true, disable_ascii); /* The player */
-    mvprintw(6, 0, "Score: %d", cars_passed);
-    mvprintw(7, 0, "%dkm/h", player_speed * 10);
-    refresh();
+    mvwprintw(win, 6, 0, "Score: %d", cars_passed);
+    mvwprintw(win, 7, 0, "%dkm/h", player_speed * 10);
+    wrefresh(win);
 
     usleep(20000);
 

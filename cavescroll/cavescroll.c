@@ -2,6 +2,7 @@
 #include <ncurses.h>
 #include <time.h>
 #include <unistd.h>
+#include "../asciiverse/centre.h"
 
 
 
@@ -170,7 +171,7 @@ static void objects_col_detect(void)
 
     switch (curr_a->type) {
     case GRAPHICS_SHOT:
-      if (mvinch(curr_a->y, curr_a->x) == GRAPHICS_CAVE) {
+      if (mvwinch(win, curr_a->y, curr_a->x) == GRAPHICS_CAVE) {
         curr_a->removed = 1;
       }
       for (curr_b = objects; curr_b != NULL; curr_b = curr_b->next) {
@@ -276,7 +277,7 @@ static void objects_draw(void)
   for (curr = objects; curr != NULL; curr = curr->next) {
     if (curr->removed)
       continue;
-    mvaddch(curr->y, curr->x, curr->type);
+    mvwaddch(win, curr->y, curr->x, curr->type);
   }
 }
 
@@ -350,28 +351,28 @@ static void screen_update(void)
 {
   int i, j;
 
-  erase();
+  werase(win);
 
   /* Main cave. */
   for (i = 0; i < CAVE_WIDTH; i++) {
     for (j = 0; j < cave[i].top; j++) {
-      mvaddch(j, i, GRAPHICS_CAVE);
+      mvwaddch(win, j, i, GRAPHICS_CAVE);
     }
     for (j = cave[i].bottom; j < CAVE_HEIGHT; j++) {
-      mvaddch(j, i, GRAPHICS_CAVE);
+      mvwaddch(win, j, i, GRAPHICS_CAVE);
     }
   }
 
   /* HUD. */
-  mvprintw(0, 0, "Score: %5d Ammo: %3d ", score, ammo);
+  mvwprintw(win, 0, 0, "Score: %5d Ammo: %3d ", score, ammo);
 
   objects_draw();
 
   /* Position cursor on player. */
-  mvaddch(player_y, player_x, GRAPHICS_PLAYER);
-  move(player_y, player_x);
+  mvwaddch(win, player_y, player_x, GRAPHICS_PLAYER);
+  wmove(win, player_y, player_x);
 
-  refresh();
+  wrefresh(win);
 }
 
 
@@ -389,18 +390,12 @@ static void screen_initialize(void)
   int maxy, maxx;
 
   initscr();
-
-  getmaxyx(stdscr, maxy, maxx);
-  if (maxx < CAVE_WIDTH || maxy < CAVE_HEIGHT) {
-    endwin();
-    printf("\nScreen must at least %dx%d.\n", CAVE_WIDTH, CAVE_HEIGHT);
-    exit(0);
-  }
+  (void)maxy; (void)maxx;
+  centre_init(CAVE_HEIGHT, CAVE_WIDTH);
 
   atexit(screen_end);
   noecho();
-  keypad(stdscr, TRUE);
-  timeout(0); /* Non-blocking mode */
+  wtimeout(win, 0); /* Non-blocking mode */
 }
 
 
@@ -442,10 +437,11 @@ int main(void)
   while (1) {
 
     action = ACTION_NONE;
-    while ((c = getch()) != ERR) {
+    while ((c = wgetch(win)) != ERR) {
       switch (c) {
       case KEY_RESIZE:
-        return 0; /* Not allowed! */
+        centre_resize();
+        break;
 
       case KEY_UP:
         action = ACTION_MOVE_UP;
@@ -493,9 +489,13 @@ int main(void)
     objects_move();
 
     /* Check for player death collisions, one step ahead. */
-    c = mvinch(player_y, player_x + 1);
+    c = mvwinch(win, player_y, player_x + 1);
     if (c == GRAPHICS_CAVE || c == GRAPHICS_ENEMY) {
+      char line[40];
       flash();
+      screen_update();
+      snprintf(line, sizeof line, "Score: %d", score);
+      centre_message("You crashed!", line, "", "Press a key");
       exit(0);
     }
 
