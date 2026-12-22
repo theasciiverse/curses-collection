@@ -34,12 +34,22 @@ The collection's other programs are left as they are and not built.
   letters l, k, m and j.
 - **Racing Game draws no frame after the crash**: it went on to draw once
   more after `endwin()`.
+- **Windows** (x64 and ARM64, since v20230827-av.2): built against
+  PDCurses 3.9 in the Windows console (`asciiverse/win-pdcurses.sh`,
+  pinned, linked statically). `asciiverse/win/ncurses.h` stands in for
+  the `<ncurses.h>` that cavescroll and cgame include (it includes
+  PDCurses' `<curses.h>`); `asciiverse/win-compat.h` maps `srandom()` and
+  `random()`, which MinGW's C library lacks, to `srand()` and `rand()`;
+  and `centre_resize()` calls `resize_term(0, 0)` under PDCurses, which
+  is how it takes a resized console's size. The games are unchanged.
 
 ## Building
 
 `asciiverse/build.sh` (`STATIC=1` in Alpine for static musl binaries,
-`CURSES=ncurses` on macOS) builds `out/cavescroll`, `out/cgame` and
-`out/racing-game`; `asciiverse/package.sh <target>` makes one av archive
-per game; `.github/workflows/release.yml` builds Linux x86_64 and aarch64
-and macOS on a `v<version>-av.<n>` tag, with .deb, .rpm, .apk and Arch
+`CURSES=ncurses` on macOS, PDCurses in MSYS2 on Windows) builds
+`out/cavescroll`, `out/cgame` and `out/racing-game` (`.exe` on Windows);
+`asciiverse/package.sh <target>` makes one av archive per game;
+`.github/workflows/release.yml` builds Linux x86_64 and aarch64, macOS,
+and Windows x64 and ARM64 (MSYS2: UCRT64 gcc, CLANGARM64 clang; `.zip`
+archives) on a `v<version>-av.<n>` tag, with .deb, .rpm, .apk and Arch
 packages per game (`asciiverse/nfpm-<id>.yaml`).

@@ -36,6 +36,9 @@ static void centre_init(int rows, int cols)
 /* On KEY_RESIZE: clear the screen and move the window to the new middle. */
 static void centre_resize(void)
 {
+#ifdef PDCURSES
+  resize_term(0, 0); /* PDCurses: take the console's new size */
+#endif
   erase();
   refresh();
   mvwin(win, centre_y(), centre_x());
