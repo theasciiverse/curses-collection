@@ -7,7 +7,8 @@
 # tag.
 #
 # Linux builds run in Alpine and link ncurses statically (-musl triples).
-# macOS links the system ncurses. Windows x64 and ARM64: in MSYS2 (UCRT64
+# macOS links the system ncurses; both architectures build on an Intel
+# runner (arm64 runners are often unavailable). Windows x64 and ARM64: in MSYS2 (UCRT64
 # gcc, CLANGARM64 clang) against PDCurses, linked statically.
 
 name: release
@@ -73,7 +74,7 @@ jobs:
       matrix:
         include:
           - { target: x86_64-apple-darwin, arch: x86_64, runner: macos-15-intel }
-          - { target: aarch64-apple-darwin, arch: arm64, runner: macos-15 }
+          - { target: aarch64-apple-darwin, arch: arm64, runner: macos-15-intel }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
